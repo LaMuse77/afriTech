@@ -61,39 +61,130 @@ function renderMessage(text) {
   return `<p class="no-videos">${escapeHtml(text)}</p>`;
 }
 
-async function fetchVideos() {
-  const res = await fetch(`${API_BASE}/api/content/?ordering=-published_at`);
+function renderSkeletons(count) {
+  return Array.from({ length: count }, (_, i) => `
+    <div class="video-skeleton ${i === 0 ? 'featured-video' : ''}" aria-hidden="true">
+      <div class="video-skeleton__thumb"></div>
+      <div class="video-skeleton__body"><span></span><span></span></div>
+    </div>
+  `).join('');
+}
+
+/* On demande les pages par numéro plutôt que de suivre `next` : derrière le
+   proxy de production, cette URL absolue peut revenir en http. */
+async function fetchVideos(category, page = 1) {
+  const params = new URLSearchParams({ ordering: '-published_at', page });
+  if (category) params.set('category', category);
+  const res = await fetch(`${API_BASE}/api/content/?${params}`);
   if (!res.ok) throw new Error(`Erreur API: ${res.status}`);
   const data = await res.json();
-  return data.results || [];
+  return {
+    videos: data.results || [],
+    total: data.count || 0,
+    hasMore: Boolean(data.next),
+  };
 }
 
-async function loadVideos() {
-  const container = document.querySelector('.video-bento-grid');
+function renderLoadMore(shown, total) {
+  return `
+    <div class="load-more">
+      <p class="load-more__status" role="status">${shown} vidéos sur ${total}</p>
+      <button type="button" class="btn btn-outline load-more__button">Charger plus</button>
+    </div>
+  `;
+}
+
+/* Ajoute les pages suivantes sous les cartes déjà affichées. */
+function setupLoadMore(container, category, requestId, firstPage) {
+  let page = 1;
+  let shown = firstPage.videos.length;
+  let total = firstPage.total;
+
+  const box = container.querySelector('.load-more');
+  if (!box) return;
+  const button = box.querySelector('button');
+  const status = box.querySelector('.load-more__status');
+
+  // aria-disabled plutôt que disabled : un bouton désactivé perd le focus clavier.
+  const setLoading = (loading, label) => {
+    button.setAttribute('aria-disabled', String(loading));
+    button.textContent = label;
+  };
+
+  button.addEventListener('click', async () => {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    setLoading(true, 'Chargement…');
+    status.textContent = `${shown} vidéos sur ${total}`;
+
+    try {
+      const next = await fetchVideos(category, page + 1);
+      if (container.afiRequestId !== requestId) return;
+
+      const hadFocus = document.activeElement === button;
+      const marker = box.previousElementSibling;
+      box.insertAdjacentHTML('beforebegin', next.videos
+        .map((video) => renderVideoCard(video, video.is_featured))
+        .join(''));
+
+      page += 1;
+      shown += next.videos.length;
+      total = next.total;
+      if (window.afiReveal) window.afiReveal(container);
+
+      if (next.hasMore) {
+        status.textContent = `${shown} vidéos sur ${total}`;
+        setLoading(false, 'Charger plus');
+        return;
+      }
+
+      box.remove();
+      // Le bouton disparaît : le clavier reprend sur la première nouvelle carte.
+      const firstNewLink = marker.nextElementSibling && marker.nextElementSibling.querySelector('a');
+      if (hadFocus && firstNewLink) firstNewLink.focus({ preventScroll: true });
+    } catch (err) {
+      console.error('Erreur lors du chargement des vidéos suivantes:', err);
+      if (container.afiRequestId !== requestId) return;
+      status.textContent = 'Le chargement a échoué. Vérifiez votre connexion.';
+      setLoading(false, 'Réessayer');
+    }
+  });
+}
+
+/* Remplit une grille de vidéos, éventuellement limitée à un format.
+   Si l'utilisateur change de format pendant le chargement, seule la dernière
+   requête est affichée. */
+async function loadVideos(container, category) {
   if (!container) return;
 
+  const requestId = (container.afiRequestId || 0) + 1;
+  container.afiRequestId = requestId;
+  container.setAttribute('aria-busy', 'true');
+  container.innerHTML = renderSkeletons(3);
+
+  let html;
+  let firstPage = null;
   try {
-    const videos = await fetchVideos();
-
-    if (videos.length === 0) {
-      container.innerHTML = renderMessage('Aucune vidéo disponible pour le moment.');
-      return;
-    }
-
-    container.innerHTML = videos
-      .map((video, i) => renderVideoCard(video, video.is_featured || i === 0))
-      .join('');
-
-    // Le contenu injecté change la hauteur de la page : on recalcule les
-    // positions des animations au scroll (GSAP) si disponible.
-    if (window.ScrollTrigger) {
-      window.ScrollTrigger.refresh();
-    }
+    firstPage = await fetchVideos(category);
+    const { videos, total, hasMore } = firstPage;
+    html = videos.length
+      ? videos.map((video, i) => renderVideoCard(video, video.is_featured || i === 0)).join('')
+        + (hasMore ? renderLoadMore(videos.length, total) : '')
+      : renderMessage(category
+        ? 'Aucune vidéo dans ce format pour le moment.'
+        : 'Aucune vidéo disponible pour le moment.');
   } catch (err) {
     console.error('Erreur lors du chargement des vidéos:', err);
-    container.innerHTML = renderMessage('Impossible de charger les vidéos pour le moment.');
+    html = renderMessage('Impossible de charger les vidéos pour le moment.');
   }
+
+  if (container.afiRequestId !== requestId) return;
+  container.innerHTML = html;
+  container.removeAttribute('aria-busy');
+  if (firstPage) setupLoadMore(container, category, requestId, firstPage);
+  if (window.afiReveal) window.afiReveal(container);
 }
+
+window.afiLoadVideos = loadVideos;
 
 /* Nombre d'abonnés YouTube du bouton "Rejoindre les X abonnés", mis à jour
    par `manage.py sync_youtube`. En cas d'échec, on garde la valeur du HTML. */
@@ -113,5 +204,5 @@ async function loadSubscriberCount() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', loadVideos);
+document.addEventListener('DOMContentLoaded', () => loadVideos(document.getElementById('videos-grid')));
 document.addEventListener('DOMContentLoaded', loadSubscriberCount);

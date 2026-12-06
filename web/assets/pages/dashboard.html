@@ -30,55 +30,27 @@
     <aside class="sidebar">
         <div class="logo-dashboard">
             <img src="/assets/logo.jpeg" alt="AFI">
-            AFI Dashboard
+            <span>AFI Dashboard</span>
         </div>
 
         <ul class="nav-menu">
-            <li>
-                <a data-section="home" class="active">
-                    <i class="fas fa-home"></i>
-                    <span>Accueil</span>
-                </a>
-            </li>
-            <li>
-                <a data-section="contents">
-                    <i class="fas fa-play-circle"></i>
-                    <span>Mes Contenus</span>
-                </a>
-            </li>
-            <li>
-                <a data-section="events">
-                    <i class="fas fa-calendar"></i>
-                    <span>Événements</span>
-                </a>
-            </li>
-            <li>
-                <a data-section="community">
-                    <i class="fas fa-users"></i>
-                    <span>Communauté</span>
-                </a>
-            </li>
-            <li>
-                <a data-section="stats">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Statistiques</span>
-                </a>
-            </li>
-            <li>
-                <a data-section="profile">
-                    <i class="fas fa-user-circle"></i>
-                    <span>Profil</span>
-                    <span class="nav-badge badge-dev">EN DEV</span>
-                </a>
-            </li>
-            <li>
-                <a data-section="newsletter">
-                    <i class="fas fa-envelope"></i>
-                    <span>Newsletter</span>
-                </a>
-            </li>
-
+            <li><a data-section="home" class="active"><i class="fas fa-house"></i><span>Accueil</span></a></li>
+            <li><a data-section="contents"><i class="fas fa-play-circle"></i><span>Mes Contenus</span></a></li>
+            <li><a data-section="events"><i class="fas fa-calendar"></i><span>Événements</span></a></li>
+            <li><a data-section="community"><i class="fas fa-users"></i><span>Communauté</span></a></li>
+            <li><a data-section="profile"><i class="fas fa-trophy"></i><span>Progression</span></a></li>
+            <li><a data-section="stats"><i class="fas fa-chart-line"></i><span>Statistiques</span></a></li>
+            <li><a data-section="newsletter"><i class="fas fa-envelope"></i><span>Newsletter</span></a></li>
         </ul>
+
+        <!-- Rappel de la série de jours, rempli par engagement.js -->
+        <div class="sidebar-streak is-cold" id="sidebar-streak">
+            <i class="fas fa-fire"></i>
+            <div>
+                <strong>…</strong>
+                <small>Série de jours</small>
+            </div>
+        </div>
 
         <div class="sidebar-footer">
             <button id="logout-btn" class="btn btn-block btn-logout">
@@ -91,11 +63,12 @@
     <main class="main-content">
         <div class="top-bar">
             <div class="welcome">
-                Bonjour, <span id="welcome-name">…</span> 
+                Bonjour, <span id="welcome-name">…</span>
+                <small id="welcome-date"></small>
             </div>
             <div class="top-bar-actions">
                 <div class="search-wrapper">
-                    <input type="text" placeholder="Rechercher un contenu...">
+                    <input type="text" placeholder="Rechercher un contenu..." aria-label="Rechercher">
                     <i class="fas fa-search"></i>
                 </div>
 
@@ -118,24 +91,36 @@
                     </div>
                 </div>
 
-                <div class="avatar" id="avatar">A</div>
+                <div class="avatar" id="avatar" role="button" tabindex="0" aria-label="Ma progression" data-section-link="profile">A</div>
             </div>
         </div>
 
         <!-- ===== Section: Accueil ===== -->
         <section id="section-home" class="dashboard-section active">
+
+            <!-- Série de jours + objectif de la semaine : rempli par engagement.js -->
+            <div class="hero-grid" id="hero-grid">
+                <div class="hero-card hero-card--streak is-cold" id="hero-streak">
+                    <span class="hero-label">Série en cours</span>
+                    <div class="hero-value"><i class="fas fa-fire"></i>…</div>
+                </div>
+                <div class="hero-card" id="hero-goal">
+                    <span class="hero-label">Objectif de la semaine</span>
+                </div>
+            </div>
+
             <div class="stats-grid">
-                <div class="stat-card stat-card--success">
+                <div class="stat-card">
                     <p><i class="fas fa-circle-check"></i> Contenus terminés</p>
                     <div class="stat-value" id="stat-contents" data-count="0">0</div>
-                    <p class="stat-hint">Progression</p>
+                    <p class="stat-hint" id="stat-contents-hint">Sur la plateforme</p>
                 </div>
-                <div class="stat-card stat-card--info">
+                <div class="stat-card">
                     <p><i class="fas fa-calendar-check"></i> Événements</p>
                     <div class="stat-value" id="stat-events" data-count="0">0</div>
-                    <p class="stat-hint">Au total</p>
+                    <p class="stat-hint">Organisés par AFI</p>
                 </div>
-                <div class="stat-card stat-card--purple">
+                <div class="stat-card">
                     <p><i class="fas fa-users"></i> Communauté</p>
                     <div class="stat-value" id="stat-points" data-count="0">0</div>
                     <p class="stat-hint">Membres actifs</p>
@@ -143,21 +128,36 @@
             </div>
 
             <div class="two-col">
-                <div>
-                    <div class="section-title"><i class="fas fa-fire"></i> Recommandations pour vous</div>
+                <div class="panel">
+                    <div class="section-head">
+                        <div class="section-title"><i class="fas fa-fire"></i> Continuer à apprendre</div>
+                        <a class="link-more" data-section-link="contents">Tout voir</a>
+                    </div>
                     <div class="content-grid" id="recommendations">
                         <p class="empty-state">Chargement des contenus…</p>
                     </div>
                 </div>
 
-                <div>
-                    <div class="section-title"><i class="fas fa-calendar-alt"></i> Prochains événements</div>
-                    <div class="events-list" id="events-list">
-                        <p class="empty-state">Chargement…</p>
+                <div class="stack">
+                    <div class="panel">
+                        <div class="section-head">
+                            <div class="section-title"><i class="fas fa-calendar-alt"></i> Prochains événements</div>
+                            <a class="link-more" data-section-link="events">Tout voir</a>
+                        </div>
+                        <div class="events-list" id="events-list">
+                            <p class="empty-state">Chargement…</p>
+                        </div>
                     </div>
-                    <div class="events-list-footer">
-                        <a href="#" class="btn btn-primary btn-block" data-section-link="events">Voir tous les événements</a>
-                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="section-head">
+                    <div class="section-title"><i class="fas fa-medal"></i> Vos badges</div>
+                    <a class="link-more" data-section-link="profile">Voir ma progression</a>
+                </div>
+                <div class="badges-strip" id="badges-strip">
+                    <p class="empty-state">Chargement…</p>
                 </div>
             </div>
 
@@ -166,13 +166,25 @@
                     <h3>AFI Weekly — Dernière édition</h3>
                     <p>Tendances réglementaires en Afrique de l'Ouest + Opportunités de levée de fonds</p>
                 </div>
-                <a href="#" class="btn btn-primary">Lire le rapport</a>
+                <a href="/#Newsletter" data-route="home" data-route-hash="#Newsletter" class="btn btn-primary">
+                    <i class="fas fa-envelope-open-text"></i> Recevoir AFI Weekly
+                </a>
             </div>
         </section>
 
         <!-- ===== Section: Mes Contenus ===== -->
         <section id="section-contents" class="dashboard-section">
-            <div class="section-title"><i class="fas fa-play-circle"></i> Tous les contenus</div>
+            <div class="section-head">
+                <div class="section-title"><i class="fas fa-play-circle"></i> Tous les contenus</div>
+                <span class="stat-hint" id="contents-progress"></span>
+            </div>
+            <div class="filter-bar">
+                <div class="chips" id="content-filters"></div>
+                <label class="toggle">
+                    <input type="checkbox" id="hide-watched">
+                    Masquer les contenus vus
+                </label>
+            </div>
             <div class="content-grid" id="contents-full">
                 <p class="empty-state">Chargement des contenus…</p>
             </div>
@@ -182,12 +194,15 @@
         <section id="section-events" class="dashboard-section">
             <div class="section-title"><i class="fas fa-calendar"></i> Tous les événements</div>
 
-            <!-- Création d'un événement -->
-            <div class="event-create-card" id="event-create-card">
-                <div class="event-create-head">
-                    <h3 id="event-form-title"><i class="fas fa-plus-circle"></i> Créer un événement</h3>
-                    <p id="event-form-subtitle">Il apparaîtra sur la landing et sera ouvert à la réservation.</p>
-                </div>
+            <!-- Création d'un événement (admins) -->
+            <details class="panel event-create-card" id="event-create-card" hidden>
+                <summary>
+                    <div class="event-create-head">
+                        <h3 id="event-form-title"><i class="fas fa-plus-circle"></i> Créer un événement</h3>
+                        <p id="event-form-subtitle">Il apparaîtra sur la landing et sera ouvert à la réservation.</p>
+                    </div>
+                    <i class="fas fa-chevron-down chev"></i>
+                </summary>
                 <form id="event-create-form" class="event-create-form">
                     <div class="form-row">
                         <div class="form-group">
@@ -233,10 +248,12 @@
                         <button type="button" class="btn btn-ghost" id="event-cancel-btn" hidden>Annuler</button>
                     </div>
                 </form>
-            </div>
+            </details>
 
-            <div class="events-list" id="events-full">
-                <p class="empty-state">Chargement…</p>
+            <div class="panel">
+                <div class="events-list" id="events-full">
+                    <p class="empty-state">Chargement…</p>
+                </div>
             </div>
         </section>
 
@@ -246,21 +263,34 @@
             <p class="empty-state">Chargement…</p>
         </section>
 
-        <!-- ===== Section: Statistiques ===== -->
+        <!-- ===== Section: Progression (profil + badges) ===== -->
+        <section id="section-profile" class="dashboard-section">
+            <div class="section-title"><i class="fas fa-trophy"></i> Ma progression</div>
+            <div class="profile-layout">
+                <div class="panel" id="profile-card">
+                    <p class="empty-state">Chargement du profil…</p>
+                </div>
+                <div class="panel">
+                    <div class="section-head">
+                        <div class="section-title"><i class="fas fa-medal"></i> Badges</div>
+                        <span class="stat-hint" id="badges-count"></span>
+                    </div>
+                    <div class="badges-grid" id="badges-grid">
+                        <p class="empty-state">Chargement…</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Section: Statistiques (admins) ===== -->
         <section id="section-stats" class="dashboard-section">
             <div class="section-title"><i class="fas fa-chart-line"></i> Statistiques de la plateforme</div>
+            <div id="admin-engagement"></div>
             <div class="stats-grid" id="site-stats-grid">
                 <p class="empty-state">Chargement des statistiques…</p>
             </div>
         </section>
 
-        <!-- ===== Section: Profil ===== -->
-        <section id="section-profile" class="dashboard-section">
-            <div class="section-title"><i class="fas fa-user-circle"></i> Mon Profil</div>
-            <div class="profile-card" id="profile-card">
-                <p class="empty-state">Chargement du profil…</p>
-            </div>
-        </section>
         <!-- ===== Section: Newsletter =====
              Uniquement les emails du formulaire "AFI Weekly" de la landing.
              Les emails de réservation sont dans Événements > Réservations. -->
@@ -286,7 +316,7 @@
 
         <div class="reservations-modal" id="reservations-modal">
             <div class="reservations-modal__overlay"></div>
-            <div class="reservations-modal__dialog">
+            <div class="reservations-modal__dialog" role="dialog" aria-modal="true">
                 <button type="button" class="reservations-modal__close" aria-label="Fermer">&times;</button>
                 <h3 class="reservations-modal__title">Réservations</h3>
                 <p class="reservations-modal__sub"></p>
@@ -295,17 +325,18 @@
         </div>
 
         <footer class="footer">
-            &copy; 2026 Africa Fintech Inside • Tableau de Bord Client
+            &copy; 2026 Africa Fintech Inside • Tableau de Bord
         </footer>
     </main>
 
     <div id="toast" role="status" aria-live="polite"></div>
 
     <!-- ORDRE IMPORTANT : dashboardApp.js déclare SECTION_LOADERS en const ;
-         community.js et stats.js y ajoutent une entrée (ils doivent donc
-         être chargés APRÈS lui). notifications.js est indépendant. -->
+         community.js, stats.js et engagement.js y ajoutent une entrée (ils
+         doivent donc être chargés APRÈS lui). notifications.js est indépendant. -->
     <script src="/assets/js/config.js"></script>
     <script src="/assets/js/dashboardApp.js"></script>
+    <script src="/assets/js/engagement.js"></script>
     <script src="/assets/js/notifications.js"></script>
     <script src="/assets/js/community.js"></script>
     <script src="/assets/js/stats.js"></script>

@@ -33,3 +33,29 @@ def create_member_profile(sender, instance, created, **kwargs):
     """Crée automatiquement un profil à la création d'un utilisateur."""
     if created:
         MemberProfile.objects.create(user=instance)
+
+
+class DailyActivity(models.Model):
+    """Une ligne par (membre, jour) où il a été actif sur le dashboard.
+
+    Sert à calculer la série de jours consécutifs (streak) et l'activité de
+    la semaine. Le jour est celui de TIME_ZONE (UTC = heure d'Abidjan).
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='daily_activities',
+    )
+    date = models.DateField()
+    # Nombre d'actions de la journée (visites, contenus regardés...).
+    actions = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        ordering = ['-date']
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'date'], name='unique_activity_per_day'),
+        ]
+
+    def __str__(self):
+        return f'{self.user} actif le {self.date}'

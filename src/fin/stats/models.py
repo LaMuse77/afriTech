@@ -10,3 +10,6 @@ class SiteStatsSnapshot(models.Model):
 
     def __str__(self):
         return f'{self.metric_key} @ {self.fetched_at:%Y-%m-%d %H:%M}'
+
+
+        

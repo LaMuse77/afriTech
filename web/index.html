@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <!-- SEO de base -->
     <title>Africa Fintech Inside | Média & communauté de la fintech africaine</title>
@@ -61,6 +61,14 @@
     }
     </script>
 
+    <!-- Active le mode "écrans". Si spaApp.js ne se charge pas, la page reste lisible en continu. -->
+    <script>
+        document.documentElement.classList.add('spa');
+        window.addEventListener('load', function () {
+            if (!window.afiRouter) document.documentElement.classList.remove('spa');
+        });
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
@@ -79,6 +87,8 @@
     </script>
 </head>
 <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
     <header class="main-header">
         <nav aria-label="Navigation principale">
             <div class="logo">
@@ -86,38 +96,81 @@
                     <img src="assets/logo.jpeg" alt="Logo Africa Fintech Inside" width="78" height="78">
                 </a>
             </div>
+            <span class="app-title" id="app-title" aria-hidden="true">Accueil</span>
             <div class="right">
                 <ul class="menu" id="main-menu">
-                    <li><a href="#Presentation">Présentation</a></li>
-                    <li><a href="#Organisation">Organisation</a></li>
-                    <li><a href="#Formats">Formats</a></li>
-                    <li><a href="#Evenements">Événements</a></li>
-                    <li><a href="#Partenaire">Partenaires</a></li>
-                    <li><a href="#Actualites">Actualités</a></li>
+                    <li><a href="#Presentation" data-nav="presentation">Présentation</a></li>
+                    <li><a href="#Organisation" data-nav="organisation">Organisation</a></li>
+                    <li><a href="#Formats" data-nav="formats">Formats</a></li>
+                    <li><a href="#Evenements" data-nav="evenements">Événements</a></li>
+                    <li><a href="#Partenaire" data-nav="partenaires">Partenaires</a></li>
+                    <li><a href="#Actualites" data-nav="actualites">Actualités</a></li>
+                    <li><a href="#Contact" data-nav="contact">Contact</a></li>
                 </ul>
+                <a href="#Newsletter" class="btn btn-fluor nav-cta" data-nav="newsletter">AFI Weekly</a>
+                <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
             </div>
         </nav>
+        <span class="scroll-progress" id="scroll-progress" aria-hidden="true"></span>
     </header>
 
+    <main id="contenu">
+    <div class="view" data-view="accueil">
     <section id="Hero">
         <div class="hero-glow"></div>
-        <div class="container hero-content">
+        <div class="container hero-co
+        3ntent">
             <span class="hero-badge">Fintech & Finance Émergente</span>
-            <h1>AFRICA FINTECH INSIDE</h1>
+            <h1 class="hero-title">AFRICA FINTECH INSIDE</h1>
             <h2>Building Africa's Financial Future</h2>
             <p>
                 La plateforme qui informe, connecte et met en lumière les acteurs
                 qui construisent la finance africaine de demain.
             </p>
             <div class="hero-cta">
-                <a href="#Formats" class="btn btn-primary">Découvrir nos contenus</a>
+                <a href="#Formats" class="btn btn-fluor">Découvrir nos contenus</a>
                 <a href="https://wa.me/1234567890" class="btn btn-outline">Rejoindre la communauté</a>
             </div>
         </div>
     </section>
 
-    <main>
-        <section id="Presentation" class="scroll-section">
+        <section id="Explorer" class="scroll-section">
+            <div class="container">
+                <div class="section-header-center">
+                    <span class="subtitle">Inform. Connect. Build.</span>
+                    <h2>Explorer AFI</h2>
+                </div>
+                <div class="service-grid">
+                    <a class="service-card" href="#Formats">
+                        <span class="card-icon"><i class="fas fa-layer-group"></i></span>
+                        <h3>Nos formats</h3>
+                        <p>Explorez nos différents leviers de décryptage et de mise en lumière de l'écosystème.</p>
+                        <span class="card-go">Explorer <i class="fas fa-arrow-right"></i></span>
+                    </a>
+                    <a class="service-card" href="#Evenements">
+                        <span class="card-icon"><i class="fas fa-calendar-days"></i></span>
+                        <h3>Nos événements</h3>
+                        <p>Networking, tables rondes et AFI Summit : réservez votre place.</p>
+                        <span class="card-go">Explorer <i class="fas fa-arrow-right"></i></span>
+                    </a>
+                    <a class="service-card" href="#Actualites">
+                        <span class="card-icon"><i class="fas fa-circle-play"></i></span>
+                        <h3>Actualités</h3>
+                        <p>Nos dernières productions et analyses exclusives.</p>
+                        <span class="card-go">Explorer <i class="fas fa-arrow-right"></i></span>
+                    </a>
+                    <a class="service-card" href="#Newsletter">
+                        <span class="card-icon"><i class="fas fa-envelope-open-text"></i></span>
+                        <h3>AFI Weekly</h3>
+                        <p>Chaque semaine, les analyses et opportunités de l'écosystème.</p>
+                        <span class="card-go">Explorer <i class="fas fa-arrow-right"></i></span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+        <section id="Presentation" class="scroll-section view view--center" data-view="presentation">
             <div class="container split-layout">
                 <div class="section-title-block">
                     <span class="subtitle">Qui sommes-nous ?</span>
@@ -137,7 +190,7 @@
             </div>
         </section>
 
-        <section id="Organisation" class="scroll-section secondary-bg">
+        <section id="Organisation" class="scroll-section secondary-bg view view--center" data-view="organisation">
             <div class="container">
                 <div class="section-header-center">
                     <h2>Notre organisation</h2>
@@ -161,75 +214,77 @@
             </div>
         </section>
 
-        <section id="Formats" class="scroll-section">
-            <div class="container compact-container">
+        <section id="Formats" class="scroll-section view" data-view="formats">
+            <div class="container">
                 <div class="section-header-center">
                     <span class="subtitle">Médias & Analyses</span>
                     <h2>Nos formats</h2>
                     <p>Explorez nos différents leviers de décryptage et de mise en lumière de l'écosystème.</p>
                 </div>
 
-                <div class="accordion-container">
-                    <div class="accordion-item">
-                        <button class="accordion-trigger">
-                            <span class="acc-title">CEO & Leaders Spotlight</span>
-                            <span class="acc-icon">
-                                 <i class="fas fa-chevron-down acc-icon"></i> 
-                            </span>
-                        </button>
-                        <div class="accordion-content">
-                            <div class="accordion-inner">
-                                <p>Conversations exclusives et immersives avec les dirigeants, entrepreneurs d'envergure et leaders visionnaires qui bâtissent brique par brique la finance africaine moderne.</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="format-grid">
+                    <a class="format-card" href="#/formats/spotlight" data-format="spotlight" data-number="01" data-icon="fa-user-tie">
+                        <span class="format-card__media">
+                            <img src="./assets/img/ceo.jfif" alt="Portrait d'une dirigeante tenant une carte bancaire verte" loading="lazy" width="736" height="496">
+                        </span>
+                        <span class="format-card__number" aria-hidden="true">01</span>
+                        <span class="card-icon"><i class="fas fa-user-tie"></i></span>
+                        <h3>CEO &amp; Leaders Spotlight</h3>
+                        <p>Conversations exclusives et immersives avec les dirigeants, entrepreneurs d'envergure et leaders visionnaires qui bâtissent brique par brique la finance africaine moderne.</p>
+                        <span class="card-go">Voir le format <i class="fas fa-arrow-right"></i></span>
+                    </a>
 
-                    <div class="accordion-item">
-                        <button class="accordion-trigger">
-                            <span class="acc-title">Strategic Talk</span>
-                            <span class="acc-icon">
-                                 <i class="fas fa-chevron-down acc-icon"></i> 
-                            </span>
-                        </button>
-                        <div class="accordion-content">
-                            <div class="accordion-inner">
-                                <p>Discussions stratégiques de haut niveau autour des enjeux cruciaux de la fintech : technologies de paiement de pointe, enjeux de cybersécurité, évolutions de la régulation, intégration de l'intelligence artificielle et capital-investissement.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <a class="format-card" href="#/formats/strategic" data-format="strategic" data-number="02" data-icon="fa-chess-knight">
+                        <span class="format-card__media">
+                            <img src="./assets/img/strategieTalk.jfif" alt="Femme en pull vert consultant son téléphone" loading="lazy" width="736" height="920">
+                        </span>
+                        <span class="format-card__number" aria-hidden="true">02</span>
+                        <span class="card-icon"><i class="fas fa-chess-knight"></i></span>
+                        <h3>Strategic Talk</h3>
+                        <p>Discussions stratégiques de haut niveau autour des enjeux cruciaux de la fintech : technologies de paiement de pointe, enjeux de cybersécurité, évolutions de la régulation, intégration de l'intelligence artificielle et capital-investissement.</p>
+                        <span class="card-go">Voir le format <i class="fas fa-arrow-right"></i></span>
+                    </a>
 
-                    <div class="accordion-item">
-                        <button class="accordion-trigger">
-                            <span class="acc-title">Market & Strategy Decoding</span>
-                            <span class="acc-icon">
-                                 <i class="fas fa-chevron-down acc-icon"></i> 
-                            </span>
-                        </button>
-                        <div class="accordion-content">
-                            <div class="accordion-inner">
-                                <p>Analyses poussées et décryptages méthodiques des grandes tendances structurelles et conjoncturelles qui impactent le marché financier et technologique africain.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <a class="format-card" href="#/formats/decoding" data-format="decoding" data-number="03" data-icon="fa-chart-line">
+                        <span class="format-card__media">
+                            <img src="./assets/img/market.jfif" alt="" loading="lazy" width="735" height="792">
+                        </span>
+                        <span class="format-card__number" aria-hidden="true">03</span>
+                        <span class="card-icon"><i class="fas fa-chart-line"></i></span>
+                        <h3>Market &amp; Strategy Decoding</h3>
+                        <p>Analyses poussées et décryptages méthodiques des grandes tendances structurelles et conjoncturelles qui impactent le marché financier et technologique africain.</p>
+                        <span class="card-go">Voir le format <i class="fas fa-arrow-right"></i></span>
+                    </a>
 
-                    <div class="accordion-item">
-                        <button class="accordion-trigger">
-                            <span class="acc-title">AFI Learning</span>
-                            <span class="acc-icon">
-                                 <i class="fas fa-chevron-down acc-icon"></i> 
-                            </span>
-                        </button>
-                        <div class="accordion-content">
-                            <div class="accordion-inner">
-                                <p>Des parcours et contenus hautement pédagogiques conçus spécifiquement pour démocratiser les concepts financiers complexes et rendre la finance accessible à tous.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <a class="format-card" href="#/formats/learning" data-format="learning" data-number="04" data-icon="fa-graduation-cap">
+                        <span class="format-card__media">
+                            <img src="./assets/img/afi_learning.jfif" alt="Femme souriante avec une tasse devant son ordinateur" loading="lazy" width="736" height="1104">
+                        </span>
+                        <span class="format-card__number" aria-hidden="true">04</span>
+                        <span class="card-icon"><i class="fas fa-graduation-cap"></i></span>
+                        <h3>AFI Learning</h3>
+                        <p>Des parcours et contenus hautement pédagogiques conçus spécifiquement pour démocratiser les concepts financiers complexes et rendre la finance accessible à tous.</p>
+                        <span class="card-go">Voir le format <i class="fas fa-arrow-right"></i></span>
+                    </a>
                 </div>
+
             </div>
         </section>
 
-        <section id="Evenements" class="scroll-section dynamic-bg">
+        <section id="FormatDetail" class="youtube-section view" data-view="format">
+            <div class="section-glow"></div>
+            <div class="container">
+                <a class="back-link" href="#/formats"><i class="fas fa-arrow-left"></i> Tous les formats</a>
+                <div class="format-hero">
+                    <span class="hero-badge"><i class="fas fa-layer-group" id="format-icon"></i> <span id="format-kicker">Format</span></span>
+                    <h1 id="format-title">Format</h1>
+                    <p id="format-lead"></p>
+                </div>
+                <div class="cards-grid video-bento-grid" id="format-videos"></div>
+            </div>
+        </section>
+
+        <section id="Evenements" class="scroll-section dynamic-bg view" data-view="evenements">
             <div class="container">
                 <div class="section-header-center">
                     <h2>Nos événements</h2>
@@ -276,7 +331,7 @@
 
         
 
-        <section id="Partenaire" class="scroll-section secondary-bg">
+        <section id="Partenaire" class="scroll-section secondary-bg view view--center" data-view="partenaires">
             <div class="container">
                 <div class="section-header-center">
                     <h2>Nos partenaires</h2>
@@ -303,10 +358,13 @@
 
                 -->
 
+                <div class="center-action">
+                    <a href="#Contact" class="btn btn-primary">Nous contacter</a>
+                </div>
             </div>
         </section>
 
-    <section id="Actualites" class="scroll-section youtube-section">
+    <section id="Actualites" class="scroll-section youtube-section view" data-view="actualites">
         <div class="section-glow"></div>
         <div class="container">
             <div class="section-header-center">
@@ -315,19 +373,19 @@
                 <p>Explorez nos dernières productions et analyses exclusives directement importées de notre chaîne YouTube.</p>
             </div>
 
-            <div class="cards-grid video-bento-grid">
+            <div class="cards-grid video-bento-grid" id="videos-grid">
                 
             </div>
         </div>
         <div class="center-action youtube-cta">
             <a href="https://www.youtube.com/@AfricaFintechInside" target="_blank" rel="noopener" class="btn btn-primary btn-yt-style" data-track="YouTube CTA Click" data-track-source="actualites">
-                <i class="fab fa-youtube"></i> Rejoindre les <span id="yt-subscribers">245</span> abonnés sur YouTube
+                <i class="fab fa-youtube"></i><span>Rejoindre les <span id="yt-subscribers">245</span> abonnés sur YouTube</span>
             </a>
         </div>
       
     </section>
 
-        <section id="Newsletter">
+        <section id="Newsletter" class="view view--center" data-view="newsletter">
             <div class="container compact-container newsletter-box">
                 <h2>AFI Weekly</h2>
                 <p>Restez à l'avant-garde. Recevez chaque semaine nos analyses confidentielles, les actualités clés et opportunités exclusives de l'écosystème.</p>
@@ -340,7 +398,7 @@
             </div>
         </section>
 
-        <section id="Contact" class="scroll-section">
+        <section id="Contact" class="scroll-section view view--center" data-view="contact">
             <div class="container contact-block">
                 <div class="section-header-center">
                     <span class="subtitle">Contact</span>
@@ -391,6 +449,18 @@
                 </ul>
             </div>
         </section>
+
+        <section class="view view--center" data-view="introuvable">
+            <div class="container not-found">
+                <span class="subtitle">Erreur 404</span>
+                <h2>Cette page est introuvable</h2>
+                <div class="center-action">
+                    <a href="#Hero" class="btn btn-primary">Retour à l'accueil</a>
+                </div>
+            </div>
+        </section>
+
+        <nav class="view-pager" id="view-pager" aria-label="Écran précédent et suivant" hidden></nav>
     </main>
 
     <footer>
@@ -404,6 +474,37 @@
             </div>
         </div>
     </footer>
+
+    <!-- Navigation mobile et tablette -->
+    <nav class="tab-bar" aria-label="Navigation rapide">
+        <a href="#Hero" data-nav="accueil"><i class="fas fa-house"></i><span>Accueil</span></a>
+        <a href="#Formats" data-nav="formats"><i class="fas fa-layer-group"></i><span>Formats</span></a>
+        <a href="#Evenements" data-nav="evenements"><i class="fas fa-calendar-days"></i><span>Événements</span></a>
+        <a href="#Actualites" data-nav="actualites"><i class="fas fa-circle-play"></i><span>Actualités</span></a>
+        <button type="button" id="tab-more" aria-haspopup="dialog"><i class="fas fa-bars"></i><span>Plus</span></button>
+    </nav>
+
+    <dialog class="nav-sheet" id="nav-sheet" aria-label="Plus de rubriques">
+        <div class="nav-sheet__head">
+            <strong>Africa Fintech Inside</strong>
+            <button type="button" class="nav-sheet__close" data-sheet-close aria-label="Fermer">&times;</button>
+        </div>
+        <a href="#Presentation" data-nav="presentation"><i class="fas fa-compass"></i>Présentation</a>
+        <a href="#Organisation" data-nav="organisation"><i class="fas fa-sitemap"></i>Organisation</a>
+        <a href="#Partenaire" data-nav="partenaires"><i class="fas fa-handshake"></i>Partenaires</a>
+        <a href="#Newsletter" data-nav="newsletter"><i class="fas fa-envelope-open-text"></i>AFI Weekly</a>
+        <a href="#Contact" data-nav="contact"><i class="fas fa-comments"></i>Contact</a>
+    </dialog>
+
+    <!-- Rideau des transitions entre écrans -->
+    <div class="route-curtain" id="route-curtain" aria-hidden="true" hidden>
+        <div class="route-curtain__panel"></div>
+        <div class="route-curtain__panel"></div>
+        <div class="route-curtain__panel"></div>
+        <div class="route-curtain__panel"></div>
+        <div class="route-curtain__panel"></div>
+        <div class="route-curtain__label"><i id="route-curtain-icon"></i><span id="route-curtain-label"></span></div>
+    </div>
 
     <!-- Modal de réservation d'événement -->
     <div id="reserve-modal" class="reserve-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="reserve-title">
@@ -432,14 +533,12 @@
     </div>
 
     
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
     <script src="assets/js/config.js"></script>
     <script src="assets/js/trackingApp.js"></script>
-    <script src="assets/js/app.js"></script>
+    <script src="assets/js/fecthApp.js"></script>
+    <script src="assets/js/spaApp.js"></script>
     <script src="assets/js/readMoreApp.js"></script>
     <script src="assets/js/carouselApp.js"></script>
-    <script src="assets/js/fecthApp.js"></script>
     <script src="assets/js/reserveApp.js"></script>
     <script src="assets/js/newsletterApp.js"></script>
 </body> 

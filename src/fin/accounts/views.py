@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from django.contrib.auth import authenticate
 
+from .engagement import build_engagement, record_activity
 from .models import MemberProfile
 from .serializers import MemberProfileSerializer, RegisterSerializer
 
@@ -64,6 +65,28 @@ def logout_view(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def me_view(request):
-    """Renvoie le profil et les statistiques du membre connecté."""
+    """Renvoie le profil et les statistiques du membre connecté.
+
+    Appelé à chaque ouverture du dashboard : c'est ce qui compte la journée
+    dans la série de jours (streak).
+    """
     profile, _ = MemberProfile.objects.get_or_create(user=request.user)
-    return Response(MemberProfileSerializer(profile).data)
+    first_today = record_activity(request.user)
+    profile.refresh_from_db()
+    data = MemberProfileSerializer(profile).data
+    data['first_visit_today'] = first_today
+    return Response(data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def engagement_view(request):
+    """Série de jours, badges et objectif hebdo du membre."""
+    from content.models import Communaute
+    from content.views import _community_identifier_candidates
+
+    is_member = Communaute.objects.filter(
+        user_uuid__in=_community_identifier_candidates(request.user), status=True
+    ).exists()
+    return Response(build_engagement(request.user, is_member))
+

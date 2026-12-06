@@ -7,10 +7,12 @@ def get_youtube_client():
     return build('youtube', 'v3', developerKey=settings.YOUTUBE_API_KEY)
 
 
-def fetch_channel_uploads(max_results=12):
+def fetch_channel_uploads(max_results=None):
     """
-    Récupère les dernières vidéos de la chaîne via sa playlist 'uploads'.
-    Coût: ~2 unités de quota au lieu de 100 pour search.list
+    Récupère les vidéos de la chaîne via sa playlist 'uploads', de la plus
+    récente à la plus ancienne. max_results=None → toute la chaîne.
+    Coût: 1 unité par page de 50 vidéos (playlistItems) + 1 par lot de 50
+    (videos.list), au lieu de 100 pour search.list.
     """
     youtube = get_youtube_client()
 
@@ -25,28 +27,44 @@ def fetch_channel_uploads(max_results=12):
         ['relatedPlaylists']['uploads']
     )
 
-    # 2. Récupérer les vidéos de cette playlist
-    playlist_response = youtube.playlistItems().list(
-        part='snippet,contentDetails',
-        playlistId=uploads_playlist_id,
-        maxResults=max_results
-    ).execute()
+    # 2. Parcourir la playlist page par page (50 max par page côté API).
+    video_ids = []
+    page_token = None
+    while True:
+        remaining = None if max_results is None else max_results - len(video_ids)
+        if remaining is not None and remaining <= 0:
+            break
+        playlist_response = youtube.playlistItems().list(
+            part='contentDetails',
+            playlistId=uploads_playlist_id,
+            maxResults=50 if remaining is None else min(50, remaining),
+            pageToken=page_token,
+        ).execute()
+        video_ids += [item['contentDetails']['videoId'] for item in playlist_response['items']]
+        page_token = playlist_response.get('nextPageToken')
+        if not page_token:
+            break
 
-    video_ids = [item['contentDetails']['videoId'] for item in playlist_response['items']]
-
-    # 3. Récupérer les détails (durée, compteurs) en un seul appel batché.
+    # 3. Détails (durée, compteurs) par lots de 50 ids (limite de l'API).
     # Ajouter 'statistics' ne coûte aucune unité de quota supplémentaire.
-    videos_response = youtube.videos().list(
-        part='contentDetails,snippet,statistics',
-        id=','.join(video_ids)
-    ).execute()
+    items = []
+    for i in range(0, len(video_ids), 50):
+        items += youtube.videos().list(
+            part='contentDetails,snippet,statistics',
+            id=','.join(video_ids[i:i + 50])
+        ).execute()['items']
 
     results = []
-    for item in videos_response['items']:
+    for item in items:
         snippet = item['snippet']
         duration_iso = item['contentDetails']['duration']
         duration_seconds = int(isodate.parse_duration(duration_iso).total_seconds())
-        minutes, seconds = divmod(duration_seconds, 60)
+        hours, rest = divmod(duration_seconds, 3600)
+        minutes, seconds = divmod(rest, 60)
+        duration = (
+            f"{hours}:{minutes:02d}:{seconds:02d}" if hours
+            else f"{minutes:02d}:{seconds:02d}"
+        )
 
         # On prend la meilleure résolution réellement disponible, de la plus
         # grande à la plus petite, pour éviter les miniatures manquantes ou
@@ -64,7 +82,7 @@ def fetch_channel_uploads(max_results=12):
             'description': snippet['description'],
             'thumbnail_url': thumbnail['url'] if thumbnail else '',
             'published_at': snippet['publishedAt'],
-            'duration': f"{minutes:02d}:{seconds:02d}",
+            'duration': duration,
             'stats': _parse_statistics(item.get('statistics', {})),
         })
 

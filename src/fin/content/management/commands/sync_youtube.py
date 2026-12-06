@@ -4,6 +4,9 @@ from content.models import Video
 from content.services import fetch_channel_statistics, fetch_channel_uploads
 from stats.models import SiteStatsSnapshot
 
+# Fenêtre des métriques youtube_recent_* (cf. libellés dans stats.js).
+RECENT_WINDOW = 20
+
 
 class Command(BaseCommand):
     help = (
@@ -18,17 +21,22 @@ class Command(BaseCommand):
             action='store_true',
             help="Ne met à jour que les statistiques de la chaîne (pas les vidéos).",
         )
+        parser.add_argument(
+            '--limit',
+            type=int,
+            default=None,
+            help="Nombre max de vidéos à synchroniser (défaut : toute la chaîne).",
+        )
 
     def handle(self, *args, **options):
         recent_stats = None
         if not options['stats_only']:
-            recent_stats = self.sync_videos()
+            recent_stats = self.sync_videos(options['limit'])
         self.sync_channel_stats(recent_stats)
 
-    def sync_videos(self):
-        videos_data = fetch_channel_uploads(max_results=20)
+    def sync_videos(self, limit=None):
+        videos_data = fetch_channel_uploads(max_results=limit)
         created, updated = 0, 0
-        totals = {'views': 0, 'likes': 0, 'comments': 0}
 
         for data in videos_data:
             obj, is_created = Video.objects.update_or_create(
@@ -39,15 +47,26 @@ class Command(BaseCommand):
                     'thumbnail_url': data['thumbnail_url'],
                     'published_at': parse_datetime(data['published_at']),
                     'duration': data['duration'],
+                    'view_count': data['stats']['views'],
+                    'like_count': data['stats']['likes'],
                 }
             )
             created += is_created
             updated += not is_created
-            for key in totals:
-                totals[key] += data['stats'][key]
+
+        # Likes / commentaires : sur les RECENT_WINDOW vidéos les plus récentes
+        # (libellé "20 dernières vidéos" dans le dashboard) + total synchronisé.
+        latest = sorted(videos_data, key=lambda d: d['published_at'], reverse=True)
+        totals = {
+            'likes': sum(d['stats']['likes'] for d in latest[:RECENT_WINDOW]),
+            'comments': sum(d['stats']['comments'] for d in latest[:RECENT_WINDOW]),
+            'all_likes': sum(d['stats']['likes'] for d in latest),
+            'all_comments': sum(d['stats']['comments'] for d in latest),
+        }
 
         self.stdout.write(self.style.SUCCESS(
-            f'Sync terminée : {created} créées, {updated} mises à jour.'
+            f'Sync terminée : {len(videos_data)} vidéos lues, '
+            f'{created} créées, {updated} mises à jour.'
         ))
         return totals
 
@@ -70,6 +89,8 @@ class Command(BaseCommand):
         if recent_stats is not None:
             metrics['youtube_recent_likes'] = recent_stats['likes']
             metrics['youtube_recent_comments'] = recent_stats['comments']
+            metrics['youtube_total_likes'] = recent_stats['all_likes']
+            metrics['youtube_total_comments'] = recent_stats['all_comments']
 
         for metric_key, value in metrics.items():
             SiteStatsSnapshot.objects.update_or_create(

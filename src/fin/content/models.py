@@ -18,6 +18,9 @@ class Video(models.Model):
     category = models.CharField(max_length=20, choices=Category.choices, default=Category.STRATEGIC)
     is_featured = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
+    # Compteurs YouTube, rafraîchis par `manage.py sync_youtube`.
+    view_count = models.PositiveIntegerField(default=0)
+    like_count = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ['-published_at']

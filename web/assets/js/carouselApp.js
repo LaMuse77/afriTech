@@ -111,7 +111,8 @@
       if (!autoplayDelay || reduceMotion) return;
       stop();
       if (slides.length <= perView) return;
-      timer = setInterval(next, autoplayDelay);
+      // offsetParent est null quand l'écran Événements n'est pas affiché.
+      timer = setInterval(() => { if (root.offsetParent) next(); }, autoplayDelay);
     }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }
     function restart() { stop(); start(); }

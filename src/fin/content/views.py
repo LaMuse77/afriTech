@@ -1,5 +1,6 @@
 # views.py
 import hashlib
+from datetime import timedelta
 
 from django.db.models import F, Count
 from django.utils import timezone
@@ -9,7 +10,8 @@ from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.models import MemberProfile
+from accounts.engagement import record_activity
+from accounts.models import DailyActivity, MemberProfile
 from .emails import send_reservation_email
 from .models import Video, Event, Reservation, Communaute, ContentCompletion
 from .serializers import (
@@ -63,6 +65,7 @@ class VideoViewSet(viewsets.ReadOnlyModelViewSet):
                 completed_contents=F('completed_contents') + 1,
                 community_points=F('community_points') + POINTS_PER_COMPLETED_CONTENT,
             )
+        record_activity(request.user)
         return Response({'completed': True, 'first_time': created})
 
 
@@ -195,3 +198,48 @@ class CommunityStatsView(APIView):
     def get(self, request):
         total_members = Communaute.objects.filter(status=True).count()
         return Response({'total_members': total_members})
+
+
+class AdminEngagementView(APIView):
+    """GET /api/admin/engagement/ : activité des membres + top vidéos.
+
+    Agrégats uniquement (aucune donnée individuelle), réservé aux admins.
+    """
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        today = timezone.localdate()
+        week_ago = today - timedelta(days=6)
+        activity = DailyActivity.objects.filter(date__gte=week_ago)
+
+        daily = {
+            row['date']: row['n']
+            for row in activity.values('date').annotate(n=Count('user', distinct=True))
+        }
+        top_videos = Video.objects.order_by('-view_count')[:6]
+        most_completed = (
+            Video.objects.annotate(n=Count('completions'))
+            .filter(n__gt=0).order_by('-n')[:5]
+        )
+        return Response({
+            'active_today': daily.get(today, 0),
+            'active_7d': activity.values('user').distinct().count(),
+            'completions_7d': ContentCompletion.objects.filter(
+                completed_at__date__gte=week_ago).count(),
+            'members_total': MemberProfile.objects.count(),
+            'daily_active': [
+                {'date': (week_ago + timedelta(days=i)).isoformat(),
+                 'count': daily.get(week_ago + timedelta(days=i), 0)}
+                for i in range(7)
+            ],
+            'top_videos': [
+                {'youtube_id': v.youtube_id, 'title': v.title,
+                 'views': v.view_count, 'likes': v.like_count,
+                 'watch_url': v.watch_url}
+                for v in top_videos
+            ],
+            'most_completed': [
+                {'youtube_id': v.youtube_id, 'title': v.title, 'completions': v.n}
+                for v in most_completed
+            ],
+        })

@@ -30,7 +30,6 @@
     btn.classList.toggle('is-expanded', expanded);
     btn.setAttribute('aria-expanded', String(expanded));
     btn.querySelector('span').textContent = expanded ? 'Voir moins' : 'Voir plus';
-    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   }
 
   /* Affiche le bouton uniquement si le texte tronqué déborde. */

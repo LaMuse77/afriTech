@@ -5,7 +5,7 @@ from .models import Video, Event, Reservation
 
 @admin.register(Video)
 class VideoAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'is_featured', 'published_at', 'order')
+    list_display = ('title', 'category', 'is_featured', 'published_at', 'view_count', 'order')
     list_filter = ('category', 'is_featured')
     list_editable = ('category', 'is_featured', 'order')
     search_fields = ('title', 'description')

@@ -9,6 +9,7 @@ from .views import (
     AdminReservationViewSet,
     CommunityMeView,       # à ajouter dans content/views.py (cf. community_views.py donné plus tôt)
     CommunityStatsView,    # idem
+    AdminEngagementView,
 )
 
 router = DefaultRouter()
@@ -21,4 +22,5 @@ urlpatterns = router.urls + [
     path('reservations/', ReservationCreateView.as_view(), name='reservation-create'),
     path('community/me/', CommunityMeView.as_view(), name='community-me'),
     path('community/stats/', CommunityStatsView.as_view(), name='community-stats'),
+    path('admin/engagement/', AdminEngagementView.as_view(), name='admin-engagement'),
 ]

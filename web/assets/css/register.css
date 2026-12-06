@@ -1,0 +1,227 @@
+@charset "UTF-8";
+/* ==========================================================================
+   Page d'inscription
+   Compiler : sass --load-path=scss scss/register.scss assets/css/register.css
+   ========================================================================== */
+/* Base commune aux pages login / register */
+/* ==========================================================================
+   VARIABLES & DESIGN SYSTEM
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.login-body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  font-family: "Inter", sans-serif;
+  color: #101828;
+  background: radial-gradient(60% 50% at 85% 0%, rgba(0, 230, 60, 0.12), transparent 70%), linear-gradient(160deg, #00381C 0%, #002815 100%);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 36px 32px;
+  background: #F0F3F2;
+  border-radius: 16px;
+  border-top: 4px solid #00E63C;
+}
+.login-card h1 {
+  margin: 0 0 8px;
+  font-family: "Minion Pro", "Georgia", serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #00381C;
+}
+.login-card .subtitle {
+  margin: 0 0 28px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #4C725F;
+}
+
+/* ---------- Champs ---------- */
+.form-group {
+  margin-bottom: 18px;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #002815;
+}
+.form-group input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  font: 500 0.95rem "Inter", sans-serif;
+  color: #101828;
+  background: #ffffff;
+  border: 1.5px solid #D2DDD7;
+  border-radius: 8px;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.form-group input::placeholder {
+  color: #9FB4A9;
+}
+.form-group input:hover {
+  border-color: #9FB4A9;
+}
+.form-group input:focus {
+  outline: none;
+  border-color: #00381C;
+  box-shadow: 0 0 0 4px rgba(0, 230, 60, 0.25);
+}
+
+/* ---------- Champ mot de passe + œil ---------- */
+.input-eye {
+  position: relative;
+}
+.input-eye input {
+  padding-right: 48px;
+}
+.input-eye .toggle-password {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: #4C725F;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.input-eye .toggle-password i {
+  font-size: 17px;
+}
+.input-eye .toggle-password:hover {
+  color: #00381C;
+  background: rgba(0, 56, 28, 0.06);
+}
+.input-eye .toggle-password:focus-visible {
+  outline: 2px solid #00381C;
+  outline-offset: 1px;
+}
+
+/* ---------- Erreur ---------- */
+.form-error {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.08);
+  border-left: 3px solid #f87171;
+  border-radius: 0 8px 8px 0;
+}
+.form-error:empty {
+  display: none;
+}
+
+/* ---------- Bouton ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 20px;
+  font: 700 0.95rem "Inter", sans-serif;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary {
+  color: #002815;
+  background: #00E63C;
+}
+.btn-primary:hover {
+  background: rgb(0%, 78.1960784314%, 20.3989769821%);
+  box-shadow: 0 8px 20px rgba(0, 230, 60, 0.35);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+.btn-primary:focus-visible {
+  outline: 3px solid #00381C;
+  outline-offset: 2px;
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* ---------- Lien de bascule ---------- */
+.form-switch {
+  margin: 24px 0 0;
+  padding-top: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #4C725F;
+  border-top: 1px solid #D2DDD7;
+}
+.form-switch a {
+  font-weight: 700;
+  color: #00381C;
+  text-decoration: underline;
+  text-decoration-color: #00E63C;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.form-switch a:hover {
+  color: #002815;
+}
+.form-switch a:focus-visible {
+  outline: 2px solid #00381C;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 32px 22px 24px;
+  }
+  .login-card h1 {
+    font-size: 1.7rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 480px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.login-card:has(#register-form) {
+  max-width: 460px;
+}
+
+/*# sourceMappingURL=register.css.map */

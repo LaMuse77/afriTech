@@ -15,7 +15,7 @@ class VideoSerializer(serializers.ModelSerializer):
         fields = [
             'youtube_id', 'title', 'description', 'thumbnail_url',
             'published_at', 'duration', 'category', 'is_featured',
-            'watch_url',
+            'view_count', 'like_count', 'watch_url',
         ]
 
 

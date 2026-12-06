@@ -1,0 +1,206 @@
+/* Base commune aux pages login / register */
+@use 'sass:color';
+@use 'variables' as *;
+@use 'varForDash' as *;
+
+@mixin auth-page {
+    *, *::before, *::after { box-sizing: border-box; }
+
+    .login-body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+        font-family: $font-body;
+        color: $dark;
+        background:
+            radial-gradient(60% 50% at 85% 0%, rgba($Fluor, .12), transparent 70%),
+            linear-gradient(160deg, $primary 0%, $secondary 100%);
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 420px;
+        padding: 40px 36px 32px;
+        background: $white;
+        border-radius: $radius-lg;
+        border-top: 4px solid $Fluor;
+        //box-shadow: $shadow-lg;
+
+        h1 {
+            margin: 0 0 8px;
+            font-family: $font-display;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: $primary;
+        }
+
+        .subtitle {
+            margin: 0 0 28px;
+            font-size: .95rem;
+            line-height: 1.5;
+            color: $gray-green;
+        }
+    }
+
+
+    /* ---------- Champs ---------- */
+.form-group {
+    margin-bottom: 18px;
+
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: .85rem;
+        font-weight: 600;
+        color: $secondary;
+    }
+
+    input {
+        width: 100%;
+        height: 46px;
+        padding: 0 14px;
+        font: 500 .95rem $font-body;
+        color: $dark;
+        background: $light;
+        border: 1.5px solid $third;
+        border-radius: $radius-sm;
+        transition: $transition-smooth;
+
+        &::placeholder {
+            color: $light-green;
+        }
+
+        &:hover {
+            border-color: $light-green;
+        }
+
+        &:focus {
+            outline: none;
+            border-color: $primary;
+            box-shadow: 0 0 0 4px rgba($Fluor, .25);
+        }
+    }
+}
+
+/* ---------- Champ mot de passe + œil ---------- */
+.input-eye {
+    position: relative;
+
+    input {
+        padding-right: 48px;
+    }
+
+    .toggle-password {
+        position: absolute;
+        top: 50%;
+        right: 6px;
+        transform: translateY(-50%);
+
+        display: grid;
+        place-items: center;
+
+        width: 36px;
+        height: 36px;
+        padding: 0;
+
+        color: $gray-green;
+        background: transparent;
+        border: 0;
+        border-radius: $radius-sm;
+
+        cursor: pointer;
+        transition: $transition-smooth;
+
+        i {
+            font-size: 17px;
+        }
+
+        &:hover {
+            color: $primary;
+            background: rgba($primary, .06);
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary;
+            outline-offset: 1px;
+        }
+    }
+}
+
+    /* ---------- Erreur ---------- */
+    .form-error {
+        margin: 0 0 14px;
+        padding: 10px 12px;
+        font-size: .85rem;
+        font-weight: 500;
+        color: $danger;
+        background: rgba($danger, .08);
+        border-left: 3px solid $danger;
+        border-radius: 0 $radius-sm $radius-sm 0;
+
+        &:empty { display: none; }
+    }
+
+    /* ---------- Bouton ---------- */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 48px;
+        padding: 0 20px;
+        font: 700 .95rem $font-body;
+        border: 0;
+        border-radius: $radius-sm;
+        cursor: pointer;
+        transition: $transition-smooth;
+    }
+
+    .btn-primary {
+        color: $secondary;
+        background: $Fluor;
+
+        &:hover {
+            background: color.adjust($Fluor, $lightness: -6%);
+            box-shadow: 0 8px 20px rgba($Fluor, .35);
+        }
+        &:active { transform: translateY(1px); }
+        &:focus-visible { outline: 3px solid $primary; outline-offset: 2px; }
+        &:disabled { opacity: .6; cursor: not-allowed; box-shadow: none; }
+    }
+
+    .btn-block { width: 100%; }
+
+    /* ---------- Lien de bascule ---------- */
+    .form-switch {
+        margin: 24px 0 0;
+        padding-top: 20px;
+        text-align: center;
+        font-size: .9rem;
+        color: $gray-green;
+        border-top: 1px solid $third;
+
+        a {
+            font-weight: 700;
+            color: $primary;
+            text-decoration: underline;
+            text-decoration-color: $Fluor;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 3px;
+
+            &:hover { color: $secondary; }
+            &:focus-visible { outline: 2px solid $primary; outline-offset: 3px; border-radius: 2px; }
+        }
+    }
+
+    @media (max-width: 480px) {
+        .login-card { padding: 32px 22px 24px; }
+        .login-card h1 { font-size: 1.7rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+    }
+}
